@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow" />
+    <meta name="theme-color" content="#111125" />
+    <title>إدارة ShadowX</title>
+    <link rel="stylesheet" href="/src/design.css" />
+    <link rel="stylesheet" href="/admin/admin.css" />
+    <script src="/src/theme.js"></script>
+    <script type="module" src="/admin/admin.js"></script>
+  </head>
+  <body>
+    <header>
+      <b dir="ltr">Shadow<span>X</span></b
+      ><a href="/">عرض الموقع ↗</a><button id="theme">تبديل المظهر</button
+      ><button id="exit" hidden>خروج</button>
+    </header>
+    <main>
+      <p id="message" role="status">جارٍ التحقق من الاتصال…</p>
+      <form id="login" hidden>
+        <small>SHADOWX / ADMIN</small>
+        <h1>دخول الإدارة</h1>
+        <label
+          >مفتاح المدير<input
+            type="password"
+            autocomplete="current-password"
+            dir="ltr"
+            required
+            id="key"
+        /></label>
+        <button class="primary">تسجيل الدخول</button>
+      </form>
+      <section id="panel" hidden>
+        <h1>لوحة الإدارة</h1>
+        <div id="stats"></div>
+        <nav>
+          <button id="requests">طلبات المشاريع</button
+          ><button id="edit">محتوى الموقع</button
+          ><button id="refresh">تحديث ↻</button>
+        </nav>
+        <section id="inbox">
+          <div id="rows"></div>
+          <nav>
+            <button id="prev">السابق</button><button id="next">التالي</button>
+          </nav>
+        </section>
+        <form id="editor" hidden>
+          <div id="groups"></div>
+          <button class="primary">حفظ ونشر التعديلات</button>
+        </form>
+      </section>
+    </main>
+  </body>
+</html>

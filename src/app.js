@@ -1,3 +1,5 @@
+import { apply, fields } from "./fields.mjs";
+import { call } from "./client.mjs";
 import {
   ke,
   D,
@@ -1022,6 +1024,53 @@ function Footer({ onOpenInfoModal: e }) {
     }),
   });
 }
+function SendRequest({ summary }) {
+  const [state, set] = w.useState("ready");
+  const [id] = w.useState(() =>
+    Array.from(crypto.getRandomValues(new Uint8Array(18)), (n) =>
+      n.toString(16).padStart(2, "0"),
+    ).join(""),
+  );
+  async function submit() {
+    set("pending");
+    try {
+      const response = await call("submit", { summary, id });
+      set(response.saved ? "done" : "failed");
+    } catch {
+      set("failed");
+    }
+  }
+  return B.jsxs("div", {
+    className: "space-y-2 text-sm",
+    children: [
+      B.jsx("p", {
+        role: "status",
+        children: {
+          ready:
+            "بالإرسال المباشر سيحفظ فريق ShadowX الملخص ومعرّفك للرد على الطلب. لا تُدرج كلمات مرور أو بيانات دفع.",
+          pending: "بانتظار تأكيد الخادم… يمكنك استخدام واتساب أيضًا.",
+          done: "استلمنا طلبك بنجاح. سنتواصل معك عبر المعرّف الذي أدخلته.",
+          failed:
+            "لم يصل تأكيد الاستلام. أعد المحاولة أو أرسل الملخص عبر واتساب.",
+        }[state],
+      }),
+      state !== "done" &&
+        B.jsx("button", {
+          type: "button",
+          disabled: state === "pending",
+          onClick: submit,
+          className:
+            "w-full py-3 px-4 rounded-2xl font-bold text-white bg-gradient-to-l from-[#3434d9] to-[#7c3aed] cursor-pointer",
+          children:
+            state === "pending"
+              ? "جارٍ الإرسال…"
+              : state === "failed"
+                ? "إعادة المحاولة"
+                : "إرسال مباشر إلى فريق ShadowX",
+        }),
+    ],
+  });
+}
 function ProjectModal({ isOpen: e, onClose: t }) {
   let [n, r] = (0, w.useState)(content.projectModal.projectTypes[0]),
     [i, a] = (0, w.useState)([`شام كاش`, `سيرياتيل كاش`, `USDT`]),
@@ -1104,6 +1153,7 @@ function ProjectModal({ isOpen: e, onClose: t }) {
                       className: `p-4 rounded-2xl bg-[#0b0b14] border border-white/10 text-xs sm:text-sm text-slate-200 whitespace-pre-line leading-relaxed`,
                       children: y,
                     }),
+                    B.jsx(SendRequest, { summary: y }, y),
                     (0, B.jsxs)(`div`, {
                       className: `grid grid-cols-1 sm:grid-cols-2 gap-3`,
                       children: [
@@ -1334,6 +1384,7 @@ function ProjectModal({ isOpen: e, onClose: t }) {
                             }),
                             (0, B.jsx)(`input`, {
                               id: `store-name-input`,
+                              maxLength: 120,
                               type: `text`,
                               value: o,
                               onChange: (e) => s(e.target.value),
@@ -1351,6 +1402,8 @@ function ProjectModal({ isOpen: e, onClose: t }) {
                             }),
                             (0, B.jsx)(`input`, {
                               id: `telegram-handle-input`,
+                              maxLength: 100,
+                              pattern: ".*\\S.*",
                               type: `text`,
                               required: !0,
                               value: c,
@@ -1573,4 +1626,23 @@ function App() {
     ],
   });
 }
-(0, uf.createRoot)(document.getElementById(`root`)).render((0, B.jsx)(App, {}));
+const root = uf.createRoot(document.getElementById("root"));
+const render = () => root.render(B.jsx(App, {}));
+try {
+  apply(JSON.parse(localStorage.getItem("shadowx-public") || "{}"));
+} catch {}
+render();
+call("content", {}, 6500)
+  .then(({ values }) => {
+    if (!values) return;
+    apply(
+      Object.fromEntries(
+        fields.map((f) => [f.path, values[f.path] ?? f.value]),
+      ),
+    );
+    render();
+    try {
+      localStorage.setItem("shadowx-public", JSON.stringify(values));
+    } catch {}
+  })
+  .catch(() => {});

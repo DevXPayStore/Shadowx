@@ -1,0 +1,21 @@
+services:
+  shadowx:
+    image: node:22-bookworm-slim
+    user: "${LOCAL_UID:?}:${LOCAL_GID:?}"
+    working_dir: /app
+    command: ["node","server/start.mjs"]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    restart: unless-stopped
+    ports:
+      - "3100:3100"
+    volumes:
+      - ./server:/app/server:ro
+      - ./src:/app/src:ro
+      - ./package.json:/app/package.json:ro
+      - /data/shadowx-store:/store
+    logging:
+      options:
+        max-size: "5m"
+        max-file: "2"
