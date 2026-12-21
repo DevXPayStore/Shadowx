@@ -19,6 +19,15 @@ with sync_playwright() as p:
         print(width, flush=True)
         for theme in ['light', 'dark']:
             assert a.evaluate('document.body.scrollWidth===innerWidth')
+            a.evaluate("document.fonts.ready")
+            assert a.evaluate("""() => {
+                const buttons = [...document.querySelectorAll('header > div:first-child button, .actions > *')].filter(el=>el.offsetWidth)
+                const actions = [...document.querySelector('.actions').children]
+                const fits = buttons.every(el => el.clientWidth >= el.scrollWidth - 1 &&
+                    el.clientHeight >= el.scrollHeight - 1 && el.offsetHeight >= 44)
+                return fits && actions[0].offsetHeight === actions[1].offsetHeight &&
+                  (innerWidth < 640 || actions.every(el=>Math.abs(el.offsetTop-actions[0].offsetTop)<=1))
+            }"""), width
             a.locator('header button.bg-gradient-to-l').first.click()
             dialog = a.locator('[role=dialog]>div')
             dialog.wait_for()
