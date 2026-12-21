@@ -20,8 +20,15 @@ export function SiteMotion() {
       setQuiet(reduced.matches);
       if (reduced.matches) setOpening(false);
     };
+    const replay = () => {
+      if (!reduced.matches) setOpening(true);
+    };
     reduced.addEventListener("change", update);
-    return () => reduced.removeEventListener("change", update);
+    window.addEventListener("shadowx:theme-toggle", replay);
+    return () => {
+      reduced.removeEventListener("change", update);
+      window.removeEventListener("shadowx:theme-toggle", replay);
+    };
   }, []);
   w.useEffect(() => {
     if (!opening) return;

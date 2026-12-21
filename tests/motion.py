@@ -25,8 +25,18 @@ with sync_playwright() as p:
         page.reload()
         page.wait_for_selector('h1')
         assert not opening.count()
+        for expected_dark in [mode == 'light', mode == 'dark']:
+            page.click('.appearance')
+            opening.wait_for()
+            assert page.evaluate("document.documentElement.classList.contains('dark')") == expected_dark
+            page.wait_for_timeout(420)
+            assert page.locator('.opening-mark img').is_visible()
+            opening.click()
+            opening.wait_for(state='detached')
         page.emulate_media(reduced_motion='reduce')
         page.locator('.geometry').wait_for(state='detached')
+        page.click('.appearance')
+        assert not opening.count()
         page.evaluate("sessionStorage.clear()")
         page.reload()
         page.wait_for_selector('h1')

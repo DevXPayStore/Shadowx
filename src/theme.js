@@ -29,4 +29,5 @@ window.toggleAppearance = () => {
     localStorage.setItem(key, preference);
   } catch {}
   applyTheme();
+  window.dispatchEvent(new Event("shadowx:theme-toggle"));
 };
