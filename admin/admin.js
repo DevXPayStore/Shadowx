@@ -26,7 +26,7 @@ function failure(e) {
   if (e.status === 401) signedIn(false);
   notice(
     {
-      401: "أدخل مفتاح المدير للمتابعة.",
+      401: e.reason || "انتهت الجلسة. أدخل مفتاح المدير مجددًا.",
       409: "تغير المحتوى في جلسة أخرى. انسخ تعديلاتك ثم حدّث الصفحة.",
       429: "محاولات كثيرة. انتظر دقيقة.",
       400: "تحقق من صحة البيانات.",
@@ -157,14 +157,40 @@ el("refresh").onclick = () => {
 };
 el("prev").onclick = () => run(() => load(page - 1));
 el("next").onclick = () => run(() => load(page + 1));
-el("login").onsubmit = (e) => {
-  e.preventDefault();
-  run(async () => {
-    const key = el("key").value;
-    el("key").value = "";
+const submit = el("login").querySelector("button");
+el("login").onsubmit = async (event) => {
+  event.preventDefault();
+  if (submit.disabled) return;
+  const input = el("key");
+  const key = input.value
+    .replace(/[\s\u061c\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g, "")
+    .toLowerCase();
+  if (!/^[0-9a-f]{64}$/.test(key)) {
+    notice(
+      key.startsWith("ibp_")
+        ? "هذا رمز المنفذ. استخدم مفتاح المدير من ملف admin.key."
+        : "المفتاح غير مكتمل أو يحتوي على رموز زائدة. انسخ 64 خانة من 0–9 وa–f فقط.",
+    );
+    input.select();
+    return;
+  }
+  submit.disabled = true;
+  input.value = "";
+  let authenticated = false;
+  try {
+    notice("جارٍ التحقق من المفتاح…");
     await call("login", { key });
+    authenticated = true;
     await load(0);
-  });
+  } catch (error) {
+    if (error.status === 401)
+      error.reason = authenticated
+        ? "قُبل المفتاح لكن لم تثبت الجلسة. اسمح بملفات تعريف الارتباط لهذا الموقع ثم أعد المحاولة."
+        : "رُفض المفتاح. انسخ القيمة الحالية من ملف admin.key على خادم ShadowX.";
+    failure(error);
+  } finally {
+    submit.disabled = false;
+  }
 };
 el("exit").onclick = () =>
   run(async () => {
@@ -173,5 +199,8 @@ el("exit").onclick = () =>
     notice("تم تسجيل الخروج.");
   });
 view(false);
-signedIn(false);
-run(() => load(0));
+load(0).catch((error) => {
+  signedIn(false);
+  if (error.status === 401) notice("أدخل مفتاح المدير للمتابعة.");
+  else failure(error);
+});

@@ -16,7 +16,21 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
         page.set_default_timeout(5000)
         page.goto(url+'/admin/')
         page.wait_for_function("document.querySelector('#message').textContent.includes('أدخل')")
+        for value, message in [('ibp_example','هذا رمز المنفذ'), ('123','المفتاح غير مكتمل'), ('f'*64,'رُفض المفتاح')]:
+            page.fill('#key',value)
+            page.click('#login button')
+            page.get_by_text(message,exact=False).wait_for()
+        def drop_cookie(route):
+            response = pw.request.new_context().post(route.request.url, headers=route.request.headers, data=route.request.post_data)
+            headers = {k:v for k,v in response.headers.items() if k.lower()!='set-cookie'}
+            route.fulfill(status=response.status,headers=headers,body=response.body())
+        page.route('**/api/bridge',drop_cookie,times=1)
         page.fill('#key',key)
+        page.click('#login button')
+        page.wait_for_function("document.querySelector('#message').textContent.includes('لم تثبت')")
+        page.reload()
+        page.wait_for_function("document.querySelector('#message').textContent.includes('أدخل')")
+        page.fill('#key',' \u200f'+key[:32]+' '+key[32:]+' ')
         page.click('#login button')
         page.wait_for_selector('#stats strong')
         second = browser.contexts[0].new_page()

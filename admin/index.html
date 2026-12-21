@@ -26,10 +26,17 @@
           >مفتاح المدير<input
             type="password"
             autocomplete="current-password"
+            autocapitalize="none"
+            spellcheck="false"
+            aria-describedby="hint"
             dir="ltr"
             required
             id="key"
         /></label>
+        <p id="hint">
+          انسخ المفتاح كاملًا من ملف <bdi>admin.key</bdi> على الخادم. يتكون من 64
+          خانة.
+        </p>
         <button class="primary">تسجيل الدخول</button>
       </form>
       <section id="panel" hidden>
