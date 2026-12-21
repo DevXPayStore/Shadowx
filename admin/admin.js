@@ -1,3 +1,4 @@
+import { charts, startOfPeriod } from "./charts.js";
 import { fields, valid } from "/src/fields.mjs";
 import { call } from "/src/client.mjs";
 const el = (id) => document.getElementById(id);
@@ -17,6 +18,11 @@ function signedIn(ok) {
   el("panel").hidden = el("exit").hidden = !ok;
   el("login").hidden = ok;
   if (!ok) {
+    generation++;
+    drawer(false);
+    records = [];
+    el("search").value = "";
+    el("recent").replaceChildren();
     el("rows").replaceChildren();
     el("groups").replaceChildren();
     dirty = false;
@@ -42,30 +48,200 @@ async function run(job) {
     failure(e);
   }
 }
-function view(edit) {
-  el("editor").hidden = !edit;
-  el("inbox").hidden = edit;
-  el("edit").setAttribute("aria-pressed", String(edit));
-  el("requests").setAttribute("aria-pressed", String(!edit));
+let records = [],
+  days = 7,
+  periodOnly = false,
+  screen = "home",
+  generation = 0;
+const mobile = matchMedia("(max-width:960px)");
+const panel = el("panel");
+function drawer(open) {
+  panel.classList.toggle("open", open);
+  panel.querySelector("main").inert = open;
+  el("menu").setAttribute(
+    "aria-expanded",
+    String(mobile.matches ? open : !panel.classList.contains("collapsed")),
+  );
+  if (open) el("close").focus();
 }
-async function load(target = page) {
-  const data = await call("dashboard", { page: target });
-  signedIn(true);
-  notice();
-  page = target;
-  const counts = Object.fromEntries(
-    data.counts.map((c) => [c.status, c.total]),
-  );
-  const total = Object.values(counts).reduce((a, b) => a + b, 0);
-  el("stats").replaceChildren(
-    ...Object.entries(labels).map(([key, label]) => {
-      const box = node("div", label);
-      box.append(node("strong", counts[key] || 0));
-      return box;
+el("menu").onclick = () => {
+  if (!mobile.matches) panel.classList.toggle("collapsed");
+  drawer(mobile.matches);
+};
+el("shade").onclick = el("close").onclick = () => {
+  drawer(false);
+  el("menu").focus();
+};
+mobile.onchange = () => drawer(false);
+document.addEventListener("keydown", (e) => {
+  if (panel.hidden) return;
+  if (e.key === "Escape" && panel.classList.contains("open"))
+    el("close").click();
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+    e.preventDefault();
+    drawer(false);
+    el("search").focus();
+  }
+});
+if (!document.fullscreenEnabled) el("full").hidden = true;
+el("full").onclick = async () => {
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen();
+    else await document.documentElement.requestFullscreen();
+  } catch {
+    notice("تعذر فتح ملء الشاشة");
+  }
+};
+function navigate(name) {
+  drawer(false);
+  screen = name;
+  el("search").value = name === "inbox" ? el("search").value : "";
+  document
+    .querySelectorAll("[data-group]")
+    .forEach((item) => item.removeAttribute("aria-current"));
+  const home = name === "home";
+  el("overview").hidden = el("periods").hidden = !home;
+  el("editor").hidden = name !== "editor";
+  el("inbox").hidden = name !== "inbox";
+  const title = {
+    home: "الرئيسية",
+    inbox: "طلبات المشاريع",
+    editor: "محتوى الموقع",
+  }[name];
+  el("title").textContent = title;
+  el("heading").textContent = home ? "مرحبًا بعودتك، المدير العام" : title;
+  document
+    .querySelectorAll("[data-view]")
+    .forEach((b) =>
+      b.setAttribute("aria-current", String(b.dataset.view === name)),
+    );
+  if (home) overview();
+  if (name === "inbox") inbox();
+  window.scrollTo(0, 0);
+}
+function showRequests(status = "", period = false, search = "") {
+  page = 0;
+  el("filter").value = status;
+  periodOnly = period;
+  el("search").value = search;
+  navigate("inbox");
+}
+el("home").onclick = () => navigate("home");
+el("requests").onclick = el("all").onclick = () => showRequests();
+el("fold").onclick = () => {
+  el("links").hidden = !el("links").hidden;
+  el("fold").setAttribute("aria-expanded", String(!el("links").hidden));
+};
+el("edit").onclick = () => navigate("editor");
+el("analysis").onclick = () => {
+  navigate("home");
+  el("analytics").scrollIntoView({ block: "start" });
+};
+document.querySelectorAll("[data-group]").forEach(
+  (b) =>
+    (b.onclick = () => {
+      navigate("editor");
+      b.setAttribute("aria-current", "true");
+      for (const section of el("groups").children) {
+        section.open =
+          section.querySelector("summary").textContent === b.dataset.group;
+        if (section.open) section.querySelector("summary").focus();
+      }
     }),
+);
+el("search").oninput = () => showRequests("", false, el("search").value);
+el("range").onclick = () => {
+  periodOnly = !periodOnly;
+  page = 0;
+  inbox();
+};
+el("filter").onchange = () => {
+  page = 0;
+  inbox();
+};
+document
+  .querySelectorAll("[data-filter]")
+  .forEach((b) => (b.onclick = () => showRequests(b.dataset.filter, true)));
+document.querySelectorAll("[data-days]").forEach(
+  (b) =>
+    (b.onclick = () => {
+      days = Number(b.dataset.days);
+      overview();
+    }),
+);
+function overview() {
+  document
+    .querySelectorAll("[data-days]")
+    .forEach((b) =>
+      b.setAttribute("aria-pressed", String(+b.dataset.days === days)),
+    );
+  const selected = charts(records, days);
+  el("recent").replaceChildren();
+  if (!selected.length) {
+    const empty = node("div", "لا توجد طلبات في هذه الفترة");
+    empty.className = "empty";
+    empty.prepend(el("requests").querySelector("svg").cloneNode(true));
+    el("recent").append(empty);
+  }
+  for (const row of selected.slice(0, 5)) {
+    const button = node("button");
+    const title = node(
+      "span",
+      row.summary.match(/اسم المتجر المقترح: (.+)/)?.[1] ||
+        row.summary.split("\n")[0],
+    );
+    title.append(
+      node(
+        "small",
+        new Date(row.created).toLocaleString("ar", {
+          month: "short",
+          day: "numeric",
+          hour: "numeric",
+          minute: "2-digit",
+        }),
+      ),
+    );
+    const badge = node("b", labels[row.status]);
+    badge.dataset.state = row.status;
+    button.append(title, badge);
+    button.onclick = () => {
+      showRequests();
+      const card = el("rows").children[records.indexOf(row)];
+      card?.scrollIntoView({ block: "center" });
+      card?.querySelector("select").focus({ preventScroll: true });
+    };
+    el("recent").append(button);
+  }
+}
+let resizeTimer;
+window.addEventListener("resize", () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => {
+    if (!panel.hidden && screen === "home") overview();
+  }, 150);
+});
+function inbox() {
+  const status = el("filter").value,
+    query = el("search").value.trim().toLowerCase();
+  const start = periodOnly ? startOfPeriod(days) : 0;
+  const filtered = records.filter(
+    (row) =>
+      (!status || row.status === status) &&
+      row.created >= start &&
+      row.summary.toLowerCase().includes(query),
   );
+  const pages = Math.max(1, Math.ceil(filtered.length / 12));
+  page = Math.max(0, Math.min(pages - 1, page));
+  const period = document.querySelector(
+    "[data-days][aria-pressed=true]",
+  )?.textContent;
+  el("range").textContent = periodOnly ? period + " ×" : "كل التواريخ";
+  el("range").setAttribute("aria-pressed", String(periodOnly));
+  el("matches").textContent = filtered.length + " طلب";
+  el("page").textContent = page + 1 + " / " + pages;
   el("prev").disabled = !page;
-  el("next").disabled = total <= (page + 1) * 30;
+  el("next").disabled = page >= pages - 1;
+  const data = { leads: filtered.slice(page * 12, page * 12 + 12) };
   el("rows").replaceChildren();
   if (!data.leads.length)
     el("rows").append(node("article", "لا توجد طلبات في هذه الصفحة."));
@@ -99,6 +275,27 @@ async function load(target = page) {
     );
     el("rows").append(card);
   }
+}
+async function load(target = page) {
+  const ticket = ++generation;
+  const data = await call("dashboard", { page: 0 });
+  const total = data.counts.reduce((n, c) => n + c.total, 0);
+  const list = data.leads;
+  for (let i = 1; i < Math.ceil(total / 30); i++) {
+    if (ticket !== generation) return;
+    const batch = await call("dashboard", { page: i });
+    list.push(...batch.leads);
+  }
+  if (ticket !== generation) return;
+  records = [...new Map(list.map((row) => [row.id, row])).values()];
+  el("badge").textContent = records.filter((r) => r.status === "new").length;
+  const first = panel.hidden;
+  signedIn(true);
+  notice();
+  page = target;
+  if (first) navigate("home");
+  else if (screen === "home") overview();
+  else if (screen === "inbox") inbox();
   if (dirty) return;
   version = data.version;
   const groups = new Map();
@@ -147,16 +344,21 @@ el("editor").onsubmit = (e) => {
   });
 };
 el("theme").onclick = window.toggleAppearance;
-el("requests").onclick = () => view(false);
-el("edit").onclick = () => view(true);
+
 el("refresh").onclick = () => {
   if (!dirty || confirm("تجاهل التعديلات غير المحفوظة؟")) {
     dirty = false;
     run(() => load());
   }
 };
-el("prev").onclick = () => run(() => load(page - 1));
-el("next").onclick = () => run(() => load(page + 1));
+el("prev").onclick = () => {
+  page--;
+  inbox();
+};
+el("next").onclick = () => {
+  page++;
+  inbox();
+};
 const submit = el("login").querySelector("button");
 el("login").onsubmit = async (event) => {
   event.preventDefault();
@@ -198,7 +400,7 @@ el("exit").onclick = () =>
     await call("logout");
     notice("تم تسجيل الخروج.");
   });
-view(false);
+drawer(false);
 load(0).catch((error) => {
   signedIn(false);
   if (error.status === 401) notice("أدخل مفتاح المدير للمتابعة.");
