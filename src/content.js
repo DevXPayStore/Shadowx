@@ -27,10 +27,10 @@ export const df = [
       mobileMenuAriaLabel: `فتح أو إغلاق القائمة الرئيسية`,
     },
     hero: {
-      badge: `فريق ShadowX نصُنع الأشياء بعناية`,
+      badge: `ShadowX • استوديو تطوير البرمجيات`,
       titlePrefix: `بناء متاجر ومنصات بأنظمة مؤتمتة`,
       titleHighlight: `بالكامل`,
-      subtitle: `الموقع الرسمية لـShadowX — متتخصص ببرمجة المتاجر الرقمية، وبوتات تيليجرام، ولوحات التحكم، مع دفع وتنفيذ تلقائي. فريق التطوير الرسمي لمنصة shad-vip.store.`,
+      subtitle: `نطوّر في ShadowX متاجر رقمية وبوتات تيليجرام ولوحات تحكم تؤتمت الدفع وتنفيذ الطلبات. نحن فريق التطوير الرسمي لمنصة shad-vip.store.`,
       primaryBtn: `ابدأ مشروعك الآن`,
       secondaryBtn: `زر منصة shad-vip.store`,
       secondaryBtnHref: `https://shad-vip.store`,

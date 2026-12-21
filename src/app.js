@@ -113,6 +113,71 @@ function HomeLink() {
         }),
   });
 }
+function useDialog(open, close) {
+  w.useEffect(() => {
+    if (!open) return;
+    const previous = document.activeElement;
+    const dialog = document.querySelector("[role=dialog]");
+    const focusables = () =>
+      [...dialog.querySelectorAll("button, a[href], input, textarea")].filter(
+        (el) => !el.disabled && el.getClientRects().length,
+      );
+    focusables()[0]?.focus({ preventScroll: true });
+    function handle(event) {
+      if (event.key === "Escape") close();
+      if (event.key !== "Tab") return;
+      const items = focusables();
+      const first = items[0],
+        last = items.at(-1);
+      if (
+        !items.includes(document.activeElement) ||
+        document.activeElement === (event.shiftKey ? first : last)
+      ) {
+        event.preventDefault();
+        (event.shiftKey ? last : first)?.focus();
+      }
+    }
+    document.addEventListener("keydown", handle);
+    return () => {
+      document.removeEventListener("keydown", handle);
+      previous?.focus({ preventScroll: true });
+    };
+  }, [open]);
+}
+function ThemeToggle() {
+  return B.jsxs("button", {
+    type: "button",
+    className: "appearance",
+    "aria-label": "تبديل المظهر بين الفاتح والداكن",
+    onClick: window.toggleAppearance,
+    children: [
+      ...[
+        "M20 14A9 9 0 0 1 10 3a9 9 0 1 0 10 11Z",
+        "M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5",
+      ].map((d, i) =>
+        B.jsxs(
+          "svg",
+          {
+            viewBox: "0 0 24 24",
+            width: 21,
+            height: 21,
+            fill: "none",
+            stroke: "currentColor",
+            strokeWidth: 1.8,
+            strokeLinecap: "round",
+            children: [
+              B.jsx("title", {
+                children: i ? "تفعيل الوضع الفاتح" : "تفعيل الوضع الداكن",
+              }),
+              B.jsx("path", { d }),
+            ],
+          },
+          i,
+        ),
+      ),
+    ],
+  });
+}
 function Navbar({ onOpenProjectModal: e }) {
   let [t, n] = (0, w.useState)(!1);
   return (
@@ -120,12 +185,30 @@ function Navbar({ onOpenProjectModal: e }) {
       let e = (e) => {
         e.key === `Escape` && t && n(!1);
       };
-      return (
-        window.addEventListener(`keydown`, e),
-        () => window.removeEventListener(`keydown`, e)
-      );
+      const dismiss = (event) => {
+        if (!event.target.closest("header")) n(false);
+      };
+      const resize = () => {
+        if (window.innerWidth >= 768) n(false);
+      };
+      if (!t) return;
+      window.addEventListener("keydown", e);
+      window.addEventListener("pointerdown", dismiss);
+      window.addEventListener("resize", resize);
+      return () => {
+        window.removeEventListener("keydown", e);
+        window.removeEventListener("pointerdown", dismiss);
+        window.removeEventListener("resize", resize);
+      };
     }, [t]),
     (0, B.jsxs)(`header`, {
+      onBlur: (event) => {
+        if (
+          event.relatedTarget &&
+          !event.currentTarget.contains(event.relatedTarget)
+        )
+          n(false);
+      },
       className: `sticky top-0 z-40 w-full bg-[#0b0b14]/85 backdrop-blur-xl border-b border-white/[0.08]`,
       children: [
         (0, B.jsxs)(`div`, {
@@ -134,6 +217,7 @@ function Navbar({ onOpenProjectModal: e }) {
             (0, B.jsxs)(`div`, {
               className: `flex items-center gap-2 sm:gap-3 h-full shrink-0`,
               children: [
+                B.jsx(ThemeToggle, {}),
                 (0, B.jsx)(`button`, {
                   type: `button`,
                   onClick: () => n((e) => !e),
@@ -147,7 +231,10 @@ function Navbar({ onOpenProjectModal: e }) {
                 }),
                 (0, B.jsxs)(`button`, {
                   type: `button`,
-                  onClick: e,
+                  onClick: () => {
+                    n(false);
+                    e();
+                  },
                   className: `inline-flex items-center justify-center gap-1.5 sm:gap-2 h-9 sm:h-auto px-3.5 sm:px-5 sm:py-2.5 rounded-xl sm:rounded-2xl font-bold text-xs sm:text-sm leading-none text-white bg-gradient-to-l from-[#3434d9] to-[#7c3aed] hover:from-[#3e3ee8] hover:to-[#8b5cf6] shadow-md sm:shadow-lg shadow-[#3434d9]/30 transition-all duration-200 hover:-translate-y-0.5 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400`,
                   children: [
                     (0, B.jsx)(Se, {
@@ -253,13 +340,13 @@ var yf = {
       transition: { duration: 0.55, ease: [0.16, 1, 0.3, 1] },
     },
   };
-function Sf() {
+function Statistics() {
   return (0, B.jsx)(Y.div, {
     variants: bf,
     initial: `hidden`,
     whileInView: `visible`,
     viewport: { once: !0, amount: 0.2 },
-    className: `mt-14 grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6`,
+    className: `metrics grid grid-cols-2 lg:grid-cols-4`,
     children: stats.map((e, t) => {
       let n = mf[t % mf.length];
       return (0, B.jsxs)(
@@ -288,21 +375,15 @@ function Sf() {
     }),
   });
 }
-var Cf = content.hero.titlePrefix.split(` `),
-  wf = content.hero.subtitle.split(` `);
 function Hero({ onOpenProjectModal: e }) {
   return (0, B.jsxs)(`section`, {
-    className: `relative pt-12 pb-18 sm:pt-20 sm:pb-28 overflow-hidden`,
+    className: `intro`,
     children: [
-      (0, B.jsx)(`div`, {
-        "aria-hidden": `true`,
-        className: `pointer-events-none absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[280px] h-[280px] sm:w-[600px] sm:h-[380px] rounded-full bg-gradient-to-tr from-[#3434d9]/30 via-[#6d28d9]/20 to-transparent blur-3xl -z-10`,
-      }),
       (0, B.jsxs)(`div`, {
         className: `max-w-[1200px] mx-auto px-4 sm:px-6`,
         children: [
           (0, B.jsxs)(`div`, {
-            className: `max-w-4xl mx-auto text-center`,
+            className: `intro-copy`,
             children: [
               (0, B.jsxs)(Y.div, {
                 initial: { opacity: 0, y: -10, scale: 0.96 },
@@ -316,82 +397,20 @@ function Hero({ onOpenProjectModal: e }) {
                   (0, B.jsx)(`span`, { children: content.hero.badge }),
                 ],
               }),
-              (0, B.jsxs)(Y.h1, {
-                initial: `hidden`,
-                animate: `visible`,
-                variants: {
-                  hidden: {},
-                  visible: {
-                    transition: { staggerChildren: 0.045, delayChildren: 0.05 },
-                  },
-                },
-                style: { textWrap: `balance` },
-                className: `font-display font-extrabold text-3xl sm:text-5xl lg:text-6xl leading-[1.26] tracking-tight text-white flex flex-wrap items-center justify-center gap-x-2.5 sm:gap-x-3.5 gap-y-2`,
+              B.jsxs("h1", {
+                className: "font-display font-extrabold text-white",
                 children: [
-                  Cf.map((e, t) =>
-                    (0, B.jsx)(
-                      Y.span,
-                      {
-                        variants: {
-                          hidden: { opacity: 0, y: 16 },
-                          visible: {
-                            opacity: 1,
-                            y: 0,
-                            transition: {
-                              duration: 0.38,
-                              ease: [0.16, 1, 0.3, 1],
-                            },
-                          },
-                        },
-                        className: `inline-block will-change-transform`,
-                        children: e,
-                      },
-                      t,
-                    ),
-                  ),
-                  (0, B.jsx)(Y.span, {
-                    variants: {
-                      hidden: { opacity: 0, y: 16, scale: 0.94 },
-                      visible: {
-                        opacity: 1,
-                        y: 0,
-                        scale: 1,
-                        transition: { duration: 0.42, ease: [0.16, 1, 0.3, 1] },
-                      },
-                    },
-                    className: `inline-block bg-gradient-to-l from-[#3434d9] via-[#7c3aed] to-[#c084fc] bg-clip-text text-transparent will-change-transform`,
+                  content.hero.titlePrefix,
+                  " ",
+                  B.jsx("span", {
+                    className: "bg-clip-text text-transparent",
                     children: content.hero.titleHighlight,
                   }),
                 ],
               }),
-              (0, B.jsx)(Y.p, {
-                initial: `hidden`,
-                animate: `visible`,
-                variants: {
-                  hidden: {},
-                  visible: {
-                    transition: { staggerChildren: 0.014, delayChildren: 0.22 },
-                  },
-                },
-                className: `mt-6 text-base sm:text-lg lg:text-xl text-slate-300 leading-relaxed max-w-3xl mx-auto font-normal flex flex-wrap items-center justify-center gap-x-1.5 gap-y-1`,
-                children: wf.map((e, t) =>
-                  (0, B.jsx)(
-                    Y.span,
-                    {
-                      variants: {
-                        hidden: { opacity: 0, y: 8 },
-                        visible: {
-                          opacity: 1,
-                          y: 0,
-                          transition: { duration: 0.28, ease: `easeOut` },
-                        },
-                      },
-                      className: `inline-block`,
-                      children: e,
-                    },
-                    t,
-                  ),
-                ),
+              B.jsx("p", {
+                className: "text-slate-300",
+                children: content.hero.subtitle,
               }),
               (0, B.jsxs)(Y.div, {
                 initial: { opacity: 0, y: 14 },
@@ -401,7 +420,7 @@ function Hero({ onOpenProjectModal: e }) {
                   delay: 0.38,
                   ease: [0.16, 1, 0.3, 1],
                 },
-                className: `mt-9 flex flex-col sm:flex-row items-center justify-center gap-4`,
+                className: `actions`,
                 children: [
                   (0, B.jsxs)(`button`, {
                     type: `button`,
@@ -445,7 +464,12 @@ function Hero({ onOpenProjectModal: e }) {
               }),
             ],
           }),
-          (0, B.jsx)(Sf, {}),
+          B.jsx("div", {
+            className: "orbit",
+            "aria-hidden": true,
+            children: B.jsx("img", { src: content.brand.emblemLogo, alt: "" }),
+          }),
+          B.jsx(Statistics, {}),
         ],
       }),
     ],
@@ -510,7 +534,7 @@ function Features() {
     variants: yf,
     initial: `hidden`,
     whileInView: `visible`,
-    viewport: { once: !0, amount: 0.12 },
+    viewport: { once: !0, amount: 0.04 },
     className: `py-20 sm:py-24 scroll-mt-14 sm:scroll-mt-20 relative`,
     children: (0, B.jsxs)(`div`, {
       className: `max-w-[1200px] mx-auto px-4 sm:px-6`,
@@ -549,7 +573,7 @@ function Process() {
     variants: yf,
     initial: `hidden`,
     whileInView: `visible`,
-    viewport: { once: !0, amount: 0.15 },
+    viewport: { once: !0, amount: 0.04 },
     className: `py-20 sm:py-24 scroll-mt-14 sm:scroll-mt-20 relative`,
     children: (0, B.jsxs)(`div`, {
       className: `max-w-[1200px] mx-auto px-4 sm:px-6`,
@@ -673,7 +697,7 @@ function Payments() {
     variants: yf,
     initial: `hidden`,
     whileInView: `visible`,
-    viewport: { once: !0, amount: 0.15 },
+    viewport: { once: !0, amount: 0.04 },
     className: `py-20 sm:py-24 scroll-mt-14 sm:scroll-mt-20`,
     children: (0, B.jsxs)(`div`, {
       className: `max-w-[1200px] mx-auto px-4 sm:px-6`,
@@ -747,7 +771,7 @@ function FAQ() {
     variants: yf,
     initial: `hidden`,
     whileInView: `visible`,
-    viewport: { once: !0, amount: 0.12 },
+    viewport: { once: !0, amount: 0.04 },
     className: `py-20 sm:py-24 scroll-mt-14 sm:scroll-mt-20`,
     children: (0, B.jsxs)(`div`, {
       className: `max-w-[1200px] mx-auto px-4 sm:px-6`,
@@ -835,7 +859,7 @@ function ProjectCTA({ onOpenProjectModal: e }) {
       className: `max-w-[1200px] mx-auto px-4 sm:px-6`,
       children: (0, B.jsxs)(Y.div, {
         variants: xf,
-        className: `relative rounded-2xl overflow-hidden p-8 sm:p-14 text-center bg-gradient-to-br from-[#3434d9] via-[#4c1d95] to-[#1e1b4b] border border-violet-400/30 shadow-2xl shadow-[#3434d9]/40`,
+        className: `contact-panel relative rounded-2xl overflow-hidden p-8 sm:p-14 text-center bg-gradient-to-br from-[#3434d9] via-[#4c1d95] to-[#1e1b4b] border border-violet-400/30 shadow-2xl shadow-[#3434d9]/40`,
         children: [
           (0, B.jsx)(`div`, {
             "aria-hidden": `true`,
@@ -1016,6 +1040,13 @@ function ProjectModal({ isOpen: e, onClose: t }) {
 • بوابات الدفع المطلوبة: ${i.join(`، `) || `الكل`}
 • معرف التواصل: ${c || `مباشر`}`,
     b = `${content.brand.whatsappUrl}?text=${encodeURIComponent(y)}`;
+  w.useEffect(() => {
+    if (e)
+      document
+        .querySelector("#project-modal-title")
+        ?.closest("[role=dialog] > div")
+        ?.scrollTo(0, 0);
+  }, [e, u]);
   return (0, B.jsx)(xl, {
     children:
       e &&
@@ -1114,10 +1145,14 @@ function ProjectModal({ isOpen: e, onClose: t }) {
                         (0, B.jsxs)(Y.button, {
                           type: `button`,
                           whileTap: { scale: 0.95 },
-                          onClick: () => {
-                            (navigator.clipboard.writeText(y),
-                              p(!0),
-                              setTimeout(() => p(!1), 2200));
+                          onClick: async () => {
+                            try {
+                              await navigator.clipboard.writeText(y);
+                              p(true);
+                              setTimeout(() => p(false), 2200);
+                            } catch {
+                              window.prompt("انسخ تفاصيل المشروع", y);
+                            }
                           },
                           className: `relative overflow-hidden w-full sm:w-auto flex-1 py-3 px-5 rounded-2xl font-bold text-sm text-white transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer border ${f ? `bg-emerald-500/20 border-emerald-400/50 ring-4 ring-emerald-400/25` : `bg-white/[0.06] border-white/10 hover:bg-white/10`}`,
                           children: [
@@ -1237,6 +1272,7 @@ function ProjectModal({ isOpen: e, onClose: t }) {
                               {
                                 type: `button`,
                                 whileTap: { scale: 0.985 },
+                                "aria-pressed": n === e,
                                 onClick: () => r(e),
                                 className: `w-full text-right px-4 py-3 rounded-2xl text-sm font-medium border transition-all cursor-pointer flex items-center justify-between ${n === e ? `bg-[#3434d9]/25 border-[#8b5cf6] text-white` : `bg-[#0b0b14]/60 border-white/[0.08] text-slate-300 hover:border-white/20`}`,
                                 children: [
@@ -1274,6 +1310,7 @@ function ProjectModal({ isOpen: e, onClose: t }) {
                                 {
                                   type: `button`,
                                   whileTap: { scale: 0.93 },
+                                  "aria-pressed": t,
                                   onClick: () => v(e),
                                   className: `px-3.5 py-2 rounded-2xl text-xs font-bold border transition-all cursor-pointer ${t ? `bg-[#3434d9] border-[#8b5cf6] text-white shadow-sm shadow-[#3434d9]/40` : `bg-[#0b0b14]/60 border-white/[0.08] text-slate-400 hover:text-white`}`,
                                   children: e,
@@ -1488,434 +1525,52 @@ function InfoModal({ modalKey: e, onClose: t, onOpenProjectModal: n }) {
       }),
   });
 }
-function LoadingScreen() {
-  let [e, t] = (0, w.useState)(!1);
-  return (0, B.jsxs)(
-    Y.div,
-    {
-      initial: { opacity: 0 },
-      animate: { opacity: 1 },
-      exit: { opacity: 0, scale: 0.98, filter: `blur(6px)` },
-      transition: { duration: 0.35, ease: `easeInOut` },
-      role: `status`,
-      "aria-live": `polite`,
-      "aria-label": `جاري تحميل موقع ShadowX`,
-      className: `relative z-10 flex-1 min-h-[75vh] flex flex-col items-center justify-center px-4 py-16 overflow-hidden`,
-      children: [
-        (0, B.jsx)(Y.div, {
-          "aria-hidden": `true`,
-          animate: { scale: [1, 1.22, 1], opacity: [0.35, 0.65, 0.35] },
-          transition: { duration: 2.4, repeat: 1 / 0, ease: `easeInOut` },
-          className: `pointer-events-none absolute w-72 h-72 sm:w-96 sm:h-96 rounded-full bg-gradient-to-tr from-[#3434d9]/40 via-[#7c3aed]/30 to-transparent blur-[95px]`,
-        }),
-        (0, B.jsxs)(`div`, {
-          className: `relative flex items-center justify-center w-36 h-36 sm:w-44 sm:h-44 mb-8`,
-          children: [
-            (0, B.jsx)(Y.div, {
-              "aria-hidden": `true`,
-              animate: { rotate: 360 },
-              transition: { duration: 2.6, repeat: 1 / 0, ease: `linear` },
-              className: `absolute inset-0 rounded-full p-[2px]`,
-              style: {
-                background: `conic-gradient(from 0deg, transparent 0%, rgba(52,52,217,0.2) 25%, #8b5cf6 65%, #c084fc 85%, transparent 100%)`,
-              },
-              children: (0, B.jsx)(`div`, {
-                className: `w-full h-full rounded-full bg-[#0b0b14]`,
-              }),
-            }),
-            (0, B.jsx)(Y.div, {
-              "aria-hidden": `true`,
-              animate: { rotate: -360 },
-              transition: { duration: 3.4, repeat: 1 / 0, ease: `linear` },
-              className: `absolute -inset-2 rounded-full opacity-75 blur-md pointer-events-none`,
-              style: {
-                background: `conic-gradient(from 180deg, transparent 0%, rgba(139,92,246,0.45) 50%, rgba(52,52,217,0.55) 85%, transparent 100%)`,
-              },
-            }),
-            (0, B.jsx)(Y.div, {
-              "aria-hidden": `true`,
-              animate: { rotate: -360 },
-              transition: { duration: 8, repeat: 1 / 0, ease: `linear` },
-              className: `absolute inset-3 rounded-full border border-dashed border-violet-400/35`,
-            }),
-            (0, B.jsx)(Y.div, {
-              animate: { scale: [0.95, 1.06, 0.95] },
-              transition: { duration: 1.8, repeat: 1 / 0, ease: `easeInOut` },
-              className: `relative z-10 w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-gradient-to-br from-[#14141f] via-[#1c1c32] to-[#0b0b14] border border-violet-500/30 shadow-[0_0_40px_rgba(52,52,217,0.45)] flex items-center justify-center overflow-hidden`,
-              children: e
-                ? (0, B.jsx)(`span`, {
-                    dir: `ltr`,
-                    className: `font-display font-extrabold text-3xl text-white tracking-tight`,
-                    children: `SX`,
-                  })
-                : (0, B.jsx)(`img`, {
-                    src: content.brand.emblemLogo,
-                    alt: `شعار ShadowX`,
-                    referrerPolicy: `no-referrer`,
-                    onError: () => t(!0),
-                    className: `w-16 h-16 sm:w-20 sm:h-20 object-contain drop-shadow-[0_0_14px_rgba(139,92,246,0.65)]`,
-                  }),
-            }),
-          ],
-        }),
-        (0, B.jsxs)(Y.div, {
-          animate: { opacity: [0.7, 1, 0.7], scale: [0.98, 1.02, 0.98] },
-          transition: { duration: 1.8, repeat: 1 / 0, ease: `easeInOut` },
-          className: `text-center`,
-          children: [
-            (0, B.jsxs)(`div`, {
-              dir: `ltr`,
-              className: `font-display font-extrabold text-3xl sm:text-4xl tracking-wider text-white drop-shadow-[0_0_20px_rgba(139,92,246,0.45)]`,
-              children: [
-                `Sʜᴀᴅᴏᴡ`,
-                (0, B.jsx)(`span`, {
-                  className: `bg-gradient-to-tr from-[#3434d9] via-[#8b5cf6] to-[#c084fc] bg-clip-text text-transparent`,
-                  children: `𝐗`,
-                }),
-              ],
-            }),
-            (0, B.jsx)(`p`, {
-              className: `mt-2.5 text-xs sm:text-sm font-medium text-violet-300/80`,
-              children: content.hero.badge,
-            }),
-          ],
-        }),
-        (0, B.jsx)(`div`, {
-          className: `mt-6 w-44 sm:w-56 h-1 rounded-full bg-white/[0.06] overflow-hidden relative`,
-          children: (0, B.jsx)(Y.div, {
-            initial: { x: `100%` },
-            animate: { x: `-100%` },
-            transition: { duration: 1.1, repeat: 1 / 0, ease: `easeInOut` },
-            className: `w-2/3 h-full rounded-full bg-gradient-to-l from-transparent via-[#8b5cf6] to-transparent shadow-[0_0_12px_#8b5cf6]`,
-          }),
-        }),
-      ],
-    },
-    `shadowx-brand-loader`,
-  );
-}
-var If = [
-    { label: `< API />`, top: `15%`, left: `3%`, delay: 0, duration: 7 },
-    { label: `{ USDT }`, top: `23%`, right: `3%`, delay: 1, duration: 8 },
-    { label: `Sʜᴀᴅᴏᴡ𝐗`, top: `48%`, left: `2.5%`, delay: 0.5, duration: 8.5 },
-    { label: `⚡ ١٠٠٪`, top: `56%`, right: `3%`, delay: 1.4, duration: 7.5 },
-    {
-      label: `Binance Pay`,
-      top: `76%`,
-      left: `3.5%`,
-      delay: 0.8,
-      duration: 8.2,
-    },
-    { label: `٢٤/٧`, top: `84%`, right: `3.5%`, delay: 1.8, duration: 7.2 },
-  ],
-  Lf = [
-    {
-      id: `hex-top-right`,
-      type: `hexagon`,
-      top: `12%`,
-      right: `8%`,
-      size: `w-5 h-5 sm:w-8 sm:h-8`,
-      duration: 18,
-      floatDuration: 6.5,
-      delay: 0,
-    },
-    {
-      id: `ring-top-left`,
-      type: `orbit-ring`,
-      top: `19%`,
-      left: `8%`,
-      size: `w-6 h-6 sm:w-9 sm:h-9`,
-      duration: 22,
-      floatDuration: 7.5,
-      delay: 0.5,
-    },
-    {
-      id: `diamond-mid-right`,
-      type: `diamond`,
-      top: `40%`,
-      right: `6%`,
-      size: `w-5 h-5 sm:w-7 sm:h-7`,
-      duration: 16,
-      floatDuration: 6,
-      delay: 1,
-    },
-    {
-      id: `hex-mid-left`,
-      type: `hexagon`,
-      top: `63%`,
-      left: `7%`,
-      size: `w-5 h-5 sm:w-8 sm:h-8`,
-      duration: 20,
-      floatDuration: 7,
-      delay: 0.3,
-    },
-    {
-      id: `ring-bottom-right`,
-      type: `orbit-ring`,
-      top: `72%`,
-      right: `8%`,
-      size: `w-6 h-6 sm:w-9 sm:h-9`,
-      duration: 24,
-      floatDuration: 8,
-      delay: 0.9,
-    },
-    {
-      id: `diamond-bottom-left`,
-      type: `diamond`,
-      top: `87%`,
-      left: `9%`,
-      size: `w-4 h-4 sm:w-6 sm:h-6`,
-      duration: 17,
-      floatDuration: 6.2,
-      delay: 1.4,
-    },
-  ];
-function Rf() {
+function App() {
+  let [e, t] = (0, w.useState)(!1),
+    [n, r] = (0, w.useState)(null);
+  useDialog(e || Boolean(n), () => {
+    t(false);
+    r(null);
+  });
   return (0, B.jsxs)(`div`, {
-    "aria-hidden": `true`,
-    className: `pointer-events-none fixed inset-0 z-0 overflow-hidden select-none`,
+    dir: `rtl`,
+    className: `relative min-h-screen bg-[#0b0b14] text-slate-100 flex flex-col isolate`,
     children: [
-      (0, B.jsx)(`div`, {
-        className: `absolute inset-0 bg-architectural-grid opacity-75`,
-      }),
-      (0, B.jsx)(`div`, {
-        className: `absolute inset-0 bg-dot-matrix opacity-45`,
-      }),
-      (0, B.jsx)(`div`, {
-        className: `
-        absolute -top-28 -right-28 w-72 sm:w-96 h-72 sm:h-96 rounded-full
-        bg-gradient-to-br from-[#3434d9]/16 via-[#8b5cf6]/10 to-transparent blur-3xl
-      `,
-      }),
-      (0, B.jsx)(`div`, {
-        className: `
-        absolute top-[42%] -left-28 w-72 sm:w-96 h-72 sm:h-96 rounded-full
-        bg-gradient-to-tr from-[#6d28d9]/14 via-[#3434d9]/10 to-transparent blur-3xl
-      `,
-      }),
-      (0, B.jsxs)(`svg`, {
-        className: `hidden sm:block absolute inset-0 w-full h-full opacity-25`,
-        viewBox: `0 0 1440 900`,
-        fill: `none`,
-        preserveAspectRatio: `xMidYMid slice`,
-        children: [
-          (0, B.jsxs)(`defs`, {
-            children: [
-              (0, B.jsxs)(`linearGradient`, {
-                id: `shadowx-line-grad-1`,
-                x1: `0%`,
-                y1: `0%`,
-                x2: `100%`,
-                y2: `100%`,
-                children: [
-                  (0, B.jsx)(`stop`, {
-                    offset: `0%`,
-                    stopColor: `#3434d9`,
-                    stopOpacity: `0`,
-                  }),
-                  (0, B.jsx)(`stop`, {
-                    offset: `50%`,
-                    stopColor: `#8b5cf6`,
-                    stopOpacity: `0.55`,
-                  }),
-                  (0, B.jsx)(`stop`, {
-                    offset: `100%`,
-                    stopColor: `#3434d9`,
-                    stopOpacity: `0`,
-                  }),
-                ],
-              }),
-              (0, B.jsxs)(`linearGradient`, {
-                id: `shadowx-line-grad-2`,
-                x1: `100%`,
-                y1: `0%`,
-                x2: `0%`,
-                y2: `100%`,
-                children: [
-                  (0, B.jsx)(`stop`, {
-                    offset: `0%`,
-                    stopColor: `#8b5cf6`,
-                    stopOpacity: `0`,
-                  }),
-                  (0, B.jsx)(`stop`, {
-                    offset: `50%`,
-                    stopColor: `#3434d9`,
-                    stopOpacity: `0.45`,
-                  }),
-                  (0, B.jsx)(`stop`, {
-                    offset: `100%`,
-                    stopColor: `#8b5cf6`,
-                    stopOpacity: `0`,
-                  }),
-                ],
-              }),
-            ],
-          }),
-          (0, B.jsx)(`path`, {
-            d: `M-100 190 C 320 50, 580 350, 1020 150 C 1240 60, 1400 230, 1560 130`,
-            stroke: `url(#shadowx-line-grad-1)`,
-            strokeWidth: `1.2`,
-            strokeDasharray: `8 8`,
-          }),
-          (0, B.jsx)(`path`, {
-            d: `M-80 670 C 340 500, 760 830, 1140 600 C 1310 510, 1420 680, 1540 580`,
-            stroke: `url(#shadowx-line-grad-2)`,
-            strokeWidth: `1.2`,
-            strokeDasharray: `10 10`,
-          }),
-        ],
-      }),
-      Lf.map((e) =>
-        (0, B.jsxs)(
-          Y.div,
+      (0, B.jsx)(Background, {}),
+
+      (0, B.jsx)(Navbar, { onOpenProjectModal: () => t(!0) }),
+      (0, B.jsx)(xl, {
+        mode: `wait`,
+        children: (0, B.jsxs)(
+          Y.main,
           {
-            style: { top: e.top, left: e.left, right: e.right },
-            animate: { y: [0, -12, 0] },
-            transition: {
-              duration: e.floatDuration,
-              delay: e.delay,
-              repeat: 1 / 0,
-              ease: `easeInOut`,
-            },
-            className: `absolute ${e.size} flex items-center justify-center opacity-20 sm:opacity-30 will-change-transform`,
+            initial: { opacity: 0 },
+            animate: { opacity: 1 },
+            transition: { duration: 0.35 },
+            className: `relative z-10 flex-1`,
             children: [
-              e.type === `hexagon` &&
-                (0, B.jsxs)(Y.svg, {
-                  viewBox: `0 0 100 100`,
-                  className: `w-full h-full overflow-visible`,
-                  animate: { rotate: 360 },
-                  transition: {
-                    duration: e.duration,
-                    repeat: 1 / 0,
-                    ease: `linear`,
-                  },
-                  children: [
-                    (0, B.jsx)(`polygon`, {
-                      points: `50,8 88,30 88,70 50,92 12,70 12,30`,
-                      fill: `none`,
-                      stroke: `#8b5cf6`,
-                      strokeWidth: `2`,
-                      strokeOpacity: `0.65`,
-                    }),
-                    (0, B.jsx)(`circle`, {
-                      cx: `50`,
-                      cy: `50`,
-                      r: `4`,
-                      fill: `#a855f7`,
-                      fillOpacity: `0.6`,
-                    }),
-                  ],
-                }),
-              e.type === `orbit-ring` &&
-                (0, B.jsxs)(`div`, {
-                  className: `relative w-full h-full flex items-center justify-center`,
-                  children: [
-                    (0, B.jsx)(Y.div, {
-                      animate: { rotate: 360 },
-                      transition: {
-                        duration: e.duration,
-                        repeat: 1 / 0,
-                        ease: `linear`,
-                      },
-                      className: `absolute inset-0 rounded-full border border-dashed border-violet-400/50`,
-                    }),
-                    (0, B.jsx)(`div`, {
-                      className: `w-1.5 h-1.5 rounded-full bg-violet-400/70`,
-                    }),
-                  ],
-                }),
-              e.type === `diamond` &&
-                (0, B.jsx)(Y.div, {
-                  animate: { rotate: [45, 405] },
-                  transition: {
-                    duration: e.duration,
-                    repeat: 1 / 0,
-                    ease: `linear`,
-                  },
-                  className: `w-4/5 h-4/5 rounded-md border border-violet-400/50 bg-[#3434d9]/10`,
-                }),
+              (0, B.jsx)(Hero, { onOpenProjectModal: () => t(!0) }),
+              (0, B.jsx)(Features, {}),
+              (0, B.jsx)(Process, {}),
+              (0, B.jsx)(Payments, {}),
+              (0, B.jsx)(FAQ, {}),
+              (0, B.jsx)(ProjectCTA, { onOpenProjectModal: () => t(!0) }),
             ],
           },
-          e.id,
+          `main-content`,
         ),
-      ),
+      }),
       (0, B.jsx)(`div`, {
-        className: `hidden md:block`,
-        children: If.map((e, t) =>
-          (0, B.jsx)(
-            Y.div,
-            {
-              style: { top: e.top, left: e.left, right: e.right },
-              animate: { y: [0, -10, 0], opacity: [0.22, 0.4, 0.22] },
-              transition: {
-                duration: e.duration,
-                delay: e.delay,
-                repeat: 1 / 0,
-                ease: `easeInOut`,
-              },
-              className: `absolute px-2 py-0.5 rounded-lg bg-[#14141f]/60 border border-violet-400/20 text-[10px] font-mono font-medium text-violet-300/75 tracking-wider will-change-transform`,
-              children: (0, B.jsx)(`span`, { dir: `ltr`, children: e.label }),
-            },
-            t,
-          ),
-        ),
+        className: `relative z-10`,
+        children: (0, B.jsx)(Footer, { onOpenInfoModal: (e) => r(e) }),
+      }),
+      (0, B.jsx)(ProjectModal, { isOpen: e, onClose: () => t(!1) }),
+      (0, B.jsx)(InfoModal, {
+        modalKey: n,
+        onClose: () => r(null),
+        onOpenProjectModal: () => t(!0),
       }),
     ],
   });
-}
-function App() {
-  let [e, t] = (0, w.useState)(!1),
-    [n, r] = (0, w.useState)(null),
-    [i, a] = (0, w.useState)(!0);
-  return (
-    (0, w.useEffect)(() => {
-      let e = setTimeout(() => {
-        a(!1);
-      }, 950);
-      return () => clearTimeout(e);
-    }, []),
-    (0, B.jsxs)(`div`, {
-      dir: `rtl`,
-      className: `relative min-h-screen bg-[#0b0b14] text-slate-100 flex flex-col isolate`,
-      children: [
-        (0, B.jsx)(Background, {}),
-        (0, B.jsx)(Rf, {}),
-        (0, B.jsx)(Navbar, { onOpenProjectModal: () => t(!0) }),
-        (0, B.jsx)(xl, {
-          mode: `wait`,
-          children: i
-            ? (0, B.jsx)(LoadingScreen, {})
-            : (0, B.jsxs)(
-                Y.main,
-                {
-                  initial: { opacity: 0 },
-                  animate: { opacity: 1 },
-                  transition: { duration: 0.35 },
-                  className: `relative z-10 flex-1`,
-                  children: [
-                    (0, B.jsx)(Hero, { onOpenProjectModal: () => t(!0) }),
-                    (0, B.jsx)(Features, {}),
-                    (0, B.jsx)(Process, {}),
-                    (0, B.jsx)(Payments, {}),
-                    (0, B.jsx)(FAQ, {}),
-                    (0, B.jsx)(ProjectCTA, { onOpenProjectModal: () => t(!0) }),
-                  ],
-                },
-                `main-content`,
-              ),
-        }),
-        (0, B.jsx)(`div`, {
-          className: `relative z-10`,
-          children: (0, B.jsx)(Footer, { onOpenInfoModal: (e) => r(e) }),
-        }),
-        (0, B.jsx)(ProjectModal, { isOpen: e, onClose: () => t(!1) }),
-        (0, B.jsx)(InfoModal, {
-          modalKey: n,
-          onClose: () => r(null),
-          onOpenProjectModal: () => t(!0),
-        }),
-      ],
-    })
-  );
 }
 (0, uf.createRoot)(document.getElementById(`root`)).render((0, B.jsx)(App, {}));
