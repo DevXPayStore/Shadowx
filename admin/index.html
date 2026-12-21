@@ -7,6 +7,8 @@
     <meta name="theme-color" content="#111125" />
     <title>إدارة ShadowX</title>
     <link rel="stylesheet" href="/admin/admin.css" />
+    <link rel="stylesheet" href="/src/presets.css" />
+    <link rel="stylesheet" href="/admin/appearance.css" />
     <script src="/admin/theme.js"></script>
     <script type="module" src="/admin/admin.js"></script>
   </head>
@@ -65,6 +67,14 @@
             التحليلات
           </button>
           <small>إدارة الموقع</small>
+          <button id="styles" data-view="studio">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 2a10 10 0 1 0 0 20c4 0-2-6 3-6h3c6 0 5-14-6-14Z" />
+              <circle cx="7" cy="10" r="1" />
+              <circle cx="12" cy="7" r="1" />
+              <circle cx="17" cy="10" r="1" /></svg
+            >المظهر والثيمات
+          </button>
           <div class="subnav">
             <button data-view="editor" id="edit">
               <svg class="edit" viewBox="0 0 24 24" aria-hidden="true">
@@ -258,6 +268,56 @@
             ><button id="next">التالي</button>
           </div>
         </section>
+        <form id="studio" hidden>
+          <div class="design-layout">
+            <div class="choices">
+              <fieldset>
+                <legend>لوحة الألوان</legend>
+                <div id="palette-list"></div>
+              </fieldset>
+              <fieldset>
+                <legend>تصميم الأزرار</legend>
+                <div id="button-list"></div>
+              </fieldset>
+              <fieldset>
+                <legend>الحركة ثلاثية الأبعاد</legend>
+                <div id="effect-list"></div>
+                <small
+                  >جرّب تمرير المؤشر أو الضغط على زر المعاينة. يحترم الموقع إعداد
+                  تقليل الحركة على جهازك.</small
+                >
+              </fieldset>
+            </div>
+            <div class="preview-wrap">
+              <section id="sample" class="sample night">
+                <button type="button" id="sample-mode">معاينة الفاتح</button>
+                <div class="sample-art" aria-hidden="true">
+                  <i></i><i></i><i></i><b dir="ltr">SX</b>
+                </div>
+                <h2 dir="ltr">Shadow<span>X</span></h2>
+                <p id="selection" aria-live="polite"></p>
+                <button type="button" class="sample-button">
+                  ابدأ مشروعك <span>←</span>
+                </button>
+              </section>
+              <div class="quick">
+                <button type="button" id="current-style">مظهر اللوحة</button
+                ><button type="button" id="public-style">مظهر الموقع</button
+                ><button type="button" id="reset-style">الافتراضي</button>
+              </div>
+              <button class="save-style" type="button" id="save-admin">
+                حفظ للوحة على هذا الجهاز
+              </button>
+              <button type="button" id="publish-style">
+                نشر على الموقع للجميع
+              </button>
+              <small id="upgrade" hidden
+                >لتفعيل النشر، حدّث خدمة Instabox إلى آخر إصدار. يمكنك حفظ مظهر
+                اللوحة الآن.</small
+              >
+            </div>
+          </div>
+        </form>
         <form id="editor" hidden>
           <div id="groups"></div>
           <button class="primary">حفظ ونشر التعديلات</button>

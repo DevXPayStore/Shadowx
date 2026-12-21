@@ -1,3 +1,4 @@
+import { appearance } from "./appearance.js";
 import { charts, startOfPeriod } from "./charts.js";
 import { fields, valid } from "/src/fields.mjs";
 import { call } from "/src/client.mjs";
@@ -92,7 +93,10 @@ el("full").onclick = async () => {
     notice("تعذر فتح ملء الشاشة");
   }
 };
+const syncAppearance = appearance(notice, failure);
+el("styles").onclick = () => navigate("studio");
 function navigate(name) {
+  el("studio").hidden = name !== "studio";
   drawer(false);
   screen = name;
   el("search").value = name === "inbox" ? el("search").value : "";
@@ -107,6 +111,7 @@ function navigate(name) {
     home: "الرئيسية",
     inbox: "طلبات المشاريع",
     editor: "محتوى الموقع",
+    studio: "المظهر والثيمات",
   }[name];
   el("title").textContent = title;
   el("heading").textContent = home ? "مرحبًا بعودتك، المدير العام" : title;
@@ -291,6 +296,7 @@ async function load(target = page) {
   el("badge").textContent = records.filter((r) => r.status === "new").length;
   const first = panel.hidden;
   signedIn(true);
+  syncAppearance(data);
   notice();
   page = target;
   if (first) navigate("home");

@@ -1,3 +1,4 @@
+import { defaults, isStyle } from "../src/presets.mjs";
 import { createServer } from "node:http";
 import { DatabaseSync } from "node:sqlite";
 import { randomBytes, timingSafeEqual, createHash } from "node:crypto";
@@ -19,6 +20,13 @@ const settings = () => {
     .get();
   return { version, values: JSON.parse(body) };
 };
+db.prepare("INSERT OR IGNORE INTO settings VALUES(2,0,?)").run(
+  JSON.stringify(defaults),
+);
+function appearance() {
+  const row = db.prepare("SELECT version,body FROM settings WHERE id=2").get();
+  return { revision: row.version, style: JSON.parse(row.body) };
+}
 const attempts = new Map();
 function limited(bucket, max) {
   const now = Date.now();
@@ -54,7 +62,8 @@ createServer(async (req, res) => {
     }
     const { action, data = {}, session = "", client = "" } = JSON.parse(raw);
     const now = Date.now();
-    if (action === "content") return reply(200, settings());
+    if (action === "content")
+      return reply(200, { ...settings(), appearance: appearance() });
     if (action === "submit") {
       const { id, summary } = data;
       if (
@@ -105,6 +114,7 @@ createServer(async (req, res) => {
         Number.isSafeInteger(data.page) && data.page >= 0 ? data.page : 0;
       return reply(200, {
         ...settings(),
+        appearance: appearance(),
         leads: db
           .prepare(
             "SELECT * FROM leads ORDER BY created DESC LIMIT 30 OFFSET ?",
@@ -114,6 +124,17 @@ createServer(async (req, res) => {
           .prepare("SELECT status,count(*) AS total FROM leads GROUP BY status")
           .all(),
       });
+    }
+    if (action === "appearance") {
+      if (!isStyle(data.style) || !Number.isSafeInteger(data.revision))
+        return reply(400);
+      const { palette, button, effect } = data.style;
+      const result = db
+        .prepare(
+          "UPDATE settings SET body=?,version=version+1 WHERE id=2 AND version=?",
+        )
+        .run(JSON.stringify({ palette, button, effect }), data.revision);
+      return result.changes ? reply(200, appearance()) : reply(409);
     }
     if (action === "save") {
       const values = {};

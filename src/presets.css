@@ -1,0 +1,262 @@
+[data-palette="violet"] {
+  --ink: #5530c9;
+  --end: #7935d7;
+  --light: #bfa0ff;
+  --bright: #9662ff;
+}
+[data-palette="ocean"] {
+  --ink: #154ea8;
+  --end: #1666de;
+  --light: #91caff;
+  --bright: #3c90ff;
+}
+[data-palette="mint"] {
+  --ink: #046147;
+  --end: #04785b;
+  --light: #77ecc3;
+  --bright: #14b88d;
+}
+[data-palette="cyan"] {
+  --ink: #075379;
+  --end: #007982;
+  --light: #70e2eb;
+  --bright: #11b6c8;
+}
+[data-palette="coral"] {
+  --ink: #ac3034;
+  --end: #bd4e06;
+  --light: #ffae84;
+  --bright: #ff744a;
+}
+[data-palette="rose"] {
+  --ink: #9c1959;
+  --end: #c32961;
+  --light: #ff9fc9;
+  --bright: #fa569e;
+}
+[data-palette="gold"] {
+  --ink: #84430a;
+  --end: #976400;
+  --light: #ffdb80;
+  --bright: #e9a527;
+}
+[data-palette="slate"] {
+  --ink: #273549;
+  --end: #53657f;
+  --light: #d5e4ff;
+  --bright: #889fbe;
+}
+[data-button="soft"] {
+  --curve: 14px;
+}
+[data-button="pill"] {
+  --curve: 100px;
+}
+[data-button="square"] {
+  --curve: 4px;
+}
+[data-button="outline"] {
+  --curve: 12px;
+}
+[data-button="depth"] {
+  --curve: 12px;
+}
+html[data-palette],
+.sample[data-palette] {
+  --tone: var(--ink);
+  --mix: linear-gradient(115deg, var(--ink), var(--end));
+  --edge: color-mix(in srgb, var(--bright) 28%, transparent);
+  --wash: color-mix(in srgb, var(--bright) 13%, transparent);
+  --surface: color-mix(in srgb, var(--bright) 5%, #fff);
+  --panel: #fff;
+}
+html.dark[data-palette],
+.sample[data-palette].night {
+  --tone: var(--light);
+  --surface: color-mix(in srgb, var(--bright) 4%, #08090e);
+  --panel: color-mix(in srgb, var(--bright) 7%, #13141b);
+}
+html[data-palette]:root {
+  --accent: var(--tone);
+  --line: var(--edge);
+  --glow: var(--wash);
+  --hot: var(--bright);
+  --color-card: var(--panel);
+  --color-bg: var(--surface);
+  --color-border: var(--edge);
+  --color-violet-300: var(--tone);
+  --color-violet-400: var(--tone);
+  --base: var(--surface);
+  --box: var(--panel);
+  --soft: var(--wash);
+}
+html[data-palette] #root > div,
+html[data-palette] #root footer {
+  background-color: var(--surface);
+}
+html[data-palette] #root header {
+  background: color-mix(in srgb, var(--surface) 91%, transparent);
+}
+html[data-palette] #root :is([class*="bg-[#14141f]"], [role="dialog"] > div) {
+  background-color: var(--panel);
+}
+html[data-palette]
+  #root
+  :is(.intro-copy h1, .opening-mark, .metrics)
+  .text-transparent {
+  background-image: linear-gradient(
+    110deg,
+    var(--tone),
+    color-mix(in srgb, var(--tone), var(--bright) 45%)
+  );
+}
+html[data-palette]
+  #root
+  :is(.contact-panel, #how .bg-gradient-to-br.text-white, .site-progress) {
+  background-image: var(--mix);
+}
+html[data-palette] #root .orbit::before,
+html[data-palette] #root .orbit::after {
+  border-color: var(--edge);
+}
+html[data-palette] #root .floating-shape polygon {
+  stroke: var(--bright);
+}
+html[data-palette] #root .geometry circle {
+  fill: var(--bright);
+}
+html[data-palette]
+  #root
+  :is(.intro-copy > .inline-flex, .actions)
+  svg:not(button svg) {
+  color: var(--tone);
+}
+html[data-palette]
+  #root
+  :is(
+    .actions > *,
+    header button.bg-gradient-to-l,
+    .contact-panel :is(a, button),
+    [role="dialog"] button:not([aria-label]),
+    [role="dialog"] a.inline-flex
+  ),
+html[data-palette]
+  :is(
+    #refresh,
+    #editor .primary,
+    #login .primary,
+    .row button,
+    article button,
+    .save-style
+  ),
+.sample .sample-button {
+  border-radius: var(--curve);
+}
+html[data-palette]
+  #root
+  :is(button.bg-gradient-to-l, a.bg-gradient-to-l:not(.from-emerald-600)),
+html[data-palette]
+  :is(#refresh, #editor .primary, #login .primary, .save-style),
+.sample .sample-button {
+  color: white;
+  background: var(--mix);
+  box-shadow: 0 5px 15px var(--edge);
+  border: 1px solid transparent;
+}
+html[data-button="outline"]
+  #root
+  :is(button.bg-gradient-to-l, a.bg-gradient-to-l:not(.from-emerald-600)),
+html[data-button="outline"]
+  :is(#refresh, #editor .primary, #login .primary, .save-style),
+.sample[data-button="outline"] .sample-button {
+  background: var(--surface);
+  color: var(--tone);
+  border: 1.5px solid currentColor;
+  box-shadow: none;
+}
+html[data-button="depth"]
+  #root
+  :is(button.bg-gradient-to-l, a.bg-gradient-to-l:not(.from-emerald-600)),
+html[data-button="depth"]
+  :is(#refresh, #editor .primary, #login .primary, .save-style),
+.sample[data-button="depth"] .sample-button {
+  box-shadow:
+    0 4px 0 color-mix(in srgb, var(--ink), black 32%),
+    0 7px 18px var(--edge);
+}
+@media (prefers-reduced-motion: no-preference) {
+  :is([data-effect="tilt"], [data-effect="press"])
+    :is(#stats button, .shadowx-card, .orbit, .sample-art),
+  :is([data-effect="tilt"], [data-effect="press"])
+    :is(#refresh, #root button.bg-gradient-to-l, .actions a, .save-style) {
+    transition:
+      rotate 0.3s,
+      scale 0.3s,
+      translate 0.3s,
+      box-shadow 0.3s;
+    transform-style: preserve-3d;
+  }
+  :is([data-effect="tilt"], [data-effect="press"])
+    :is(#stats, .intro > div, .actions, #features .grid, .sample, .tools) {
+    perspective: 850px;
+  }
+  [data-effect="tilt"]
+    :is(#stats button, .shadowx-card, .orbit):is(:hover, :active),
+  .sample[data-effect="tilt"]:hover .sample-art {
+    rotate: 1 -1 0 13deg;
+    scale: 1.025;
+    box-shadow: 0 12px 26px var(--edge);
+  }
+  .sample[data-effect="tilt"] .sample-button:is(:hover, :active),
+  [data-effect="tilt"]
+    :is(#refresh, #root button.bg-gradient-to-l, .actions a, .save-style):is(
+      :hover,
+      :active
+    ) {
+    rotate: 1 1 0 15deg;
+    scale: 1.04;
+  }
+  [data-effect="press"]
+    :is(
+      #stats button,
+      .shadowx-card,
+      .orbit,
+      #refresh,
+      #root button.bg-gradient-to-l,
+      .actions a,
+      .save-style
+    ):active,
+  .sample[data-effect="press"] .sample-button:active,
+  .sample[data-effect="press"]:active .sample-art {
+    rotate: x -18deg;
+    scale: 0.94;
+    translate: 0 3px;
+  }
+  [data-effect="float"]
+    :is(
+      .orbit img,
+      #stats button > svg:not(.graph),
+      #root button.bg-gradient-to-l > svg,
+      .metrics svg
+    ),
+  .sample[data-effect="float"] .sample-art {
+    animation: float-depth 4s ease-in-out infinite;
+  }
+  .sample[data-effect="tilt"] .sample-art {
+    animation: turn-depth 5s ease-in-out infinite;
+  }
+}
+@keyframes float-depth {
+  50% {
+    transform: perspective(500px) translate3d(0, -5px, 14px) rotateY(16deg);
+  }
+}
+@keyframes turn-depth {
+  0%,
+  100% {
+    transform: rotateY(-16deg) rotateX(6deg);
+  }
+  50% {
+    transform: rotateY(24deg) rotateX(-6deg);
+  }
+}

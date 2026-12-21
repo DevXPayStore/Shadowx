@@ -1,3 +1,4 @@
+import { paint } from "./presets.mjs";
 import { SiteMotion } from "./motion.js";
 import { apply, fields } from "./fields.mjs";
 import { call } from "./client.mjs";
@@ -85,7 +86,7 @@ function Background() {
     className: `pointer-events-none fixed top-0 inset-x-0 z-50 h-[3px] bg-white/[0.03]`,
     children: (0, B.jsx)(Y.div, {
       style: { scaleX: t },
-      className: `h-full w-full origin-right bg-gradient-to-l from-[#3434d9] via-[#7c3aed] to-[#c084fc] shadow-[0_0_12px_rgba(139,92,246,0.85)]`,
+      className: `site-progress h-full w-full origin-right bg-gradient-to-l from-[#3434d9] via-[#7c3aed] to-[#c084fc] shadow-[0_0_12px_rgba(139,92,246,0.85)]`,
     }),
   });
 }
@@ -1631,11 +1632,16 @@ function App() {
 const root = uf.createRoot(document.getElementById("root"));
 const render = () => root.render(B.jsx(App, {}));
 try {
+  paint(
+    document.documentElement,
+    JSON.parse(localStorage.getItem("shadowx-design") || "null"),
+  );
   apply(JSON.parse(localStorage.getItem("shadowx-public") || "{}"));
 } catch {}
 render();
 call("content", {}, 6500)
-  .then(({ values }) => {
+  .then(({ values, appearance }) => {
+    paint(document.documentElement, appearance?.style);
     if (!values) return;
     apply(
       Object.fromEntries(
@@ -1644,6 +1650,10 @@ call("content", {}, 6500)
     );
     render();
     try {
+      localStorage.setItem(
+        "shadowx-design",
+        JSON.stringify(appearance?.style || null),
+      );
       localStorage.setItem("shadowx-public", JSON.stringify(values));
     } catch {}
   })

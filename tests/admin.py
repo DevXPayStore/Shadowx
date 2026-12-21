@@ -33,6 +33,37 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
         page.fill('#key',' \u200f'+key[:32]+' '+key[32:]+' ')
         page.click('#login button')
         page.wait_for_selector('#stats strong')
+        page.click('#menu')
+        page.click('#styles')
+        for width in [320,390,768,1024,1440]:
+            page.set_viewport_size(dict(width=width,height=900))
+            assert page.evaluate('document.body.scrollWidth===innerWidth'),width
+        assert page.locator('#palette-list input').count()==8
+        for group in ['palette','button','effect']:
+            for radio in page.locator('#'+group+'-list input').all():
+                radio.check()
+                assert page.locator('#sample').get_attribute('data-'+group)==radio.get_attribute('value')
+        page.click('#sample-mode')
+        page.check('[value=mint]')
+        page.check('[value=depth]')
+        page.check('[value=tilt]')
+        page.click('#save-admin')
+        page.reload()
+        page.wait_for_selector('html[data-palette=mint] #stats strong')
+        page.click('#styles')
+        assert page.locator('#sample').get_attribute('data-button')=='depth'
+        page.check('[value=ocean]')
+        page.check('[value=pill]')
+        page.check('[value=float]')
+        page.once('dialog',lambda dialog:dialog.accept())
+        page.click('#publish-style')
+        page.get_by_text('تم نشر المظهر',exact=False).wait_for()
+        page.goto(url)
+        page.wait_for_selector('html[data-palette=ocean][data-effect=float][data-button=pill] h1')
+        page.wait_for_function("getComputedStyle(document.querySelector('.actions button')).borderRadius==='100px'")
+        page.set_viewport_size(dict(width=390,height=840))
+        page.goto(url+'/admin/')
+        page.wait_for_selector('#stats strong')
         second = browser.contexts[0].new_page()
         second.goto(url+'/admin/')
         second.click('#menu')
