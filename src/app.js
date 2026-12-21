@@ -1,3 +1,4 @@
+import { SiteMotion } from "./motion.js";
 import { apply, fields } from "./fields.mjs";
 import { call } from "./client.mjs";
 import {
@@ -1589,6 +1590,7 @@ function App() {
     dir: `rtl`,
     className: `relative min-h-screen bg-[#0b0b14] text-slate-100 flex flex-col isolate`,
     children: [
+      B.jsx(SiteMotion, {}),
       (0, B.jsx)(Background, {}),
 
       (0, B.jsx)(Navbar, { onOpenProjectModal: () => t(!0) }),

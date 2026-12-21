@@ -452,3 +452,66 @@ main h3 {
     transform: none !important;
   }
 }
+
+/* Decorative motion is independent of the page layout and data request. */
+.site-opening {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at center, var(--glow), transparent 65%),
+    var(--color-bg);
+  cursor: pointer;
+  animation: reveal-site 1.25s ease-in-out forwards;
+}
+@keyframes reveal-site {
+  0%,
+  72% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+.opening-mark {
+  text-align: center;
+  max-width: 94vw;
+}
+.opening-mark img {
+  filter: brightness(1.3) drop-shadow(0 0 15px #8653ff85);
+}
+@media (max-height: 440px) {
+  .opening-mark {
+    zoom: 0.72;
+  }
+}
+.geometry .floating-shape {
+  opacity: 0.55;
+}
+.geometry-tags {
+  display: none;
+}
+@media (min-width: 1450px) {
+  .geometry-tags {
+    display: block;
+  }
+}
+@media (max-width: 639px) {
+  .geometry .at-right {
+    right: 2% !important;
+  }
+  .geometry .at-left {
+    left: 2% !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .site-opening,
+  .geometry {
+    display: none;
+  }
+}
