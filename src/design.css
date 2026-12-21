@@ -86,10 +86,10 @@ html:not(.dark) img[alt="ShadowX"] {
   filter: brightness(0.48) contrast(1.6);
 }
 html:not(.dark) .shadowx-card {
-  box-shadow: 0 9px 30px #30307509;
+  box-shadow: 0 9px 30px var(--wash);
 }
 html:not(.dark) .shadowx-card:hover {
-  box-shadow: 0 12px 36px #43309618;
+  box-shadow: 0 12px 36px var(--edge);
 }
 html:not(.dark) input::placeholder {
   color: #686881;
@@ -215,7 +215,7 @@ header nav a:hover {
   max-height: calc(100dvh - 5rem);
 }
 :focus-visible {
-  outline: 3px solid #9673ff !important;
+  outline: 3px solid var(--bright) !important;
   outline-offset: 3px;
 }
 body:has([role="dialog"]) {
@@ -254,7 +254,7 @@ body:has([role="dialog"]) {
   text-wrap: balance;
 }
 .intro-copy h1 .text-transparent {
-  background-image: linear-gradient(115deg, var(--accent), #8965ff);
+  background-image: linear-gradient(115deg, var(--accent), var(--bright));
 }
 .intro-copy p {
   text-wrap: balance;
@@ -295,7 +295,7 @@ body:has([role="dialog"]) {
   inset: 9%;
   border-radius: 50%;
   border: 1px solid var(--line);
-  background: radial-gradient(circle at 50% 0, #a080ff 0 5px, transparent 6px)
+  background: radial-gradient(circle at 50% 0, var(--bright) 0 5px, transparent 6px)
     50% 0/100% 100% no-repeat;
   transform: rotate(38deg);
   box-shadow: 0 0 45px var(--glow);
@@ -303,15 +303,15 @@ body:has([role="dialog"]) {
 .orbit:after {
   inset: 19%;
   transform: rotate(-125deg);
-  border-color: #9263ff75;
+  border-color: var(--edge);
 }
 .orbit img {
   width: 74%;
   z-index: 1;
-  filter: drop-shadow(0 14px 18px #4625af4d);
+  filter: drop-shadow(0 14px 18px var(--edge));
 }
 .dark .orbit img {
-  filter: brightness(1.4) drop-shadow(0 16px 22px #7045ff70);
+  filter: brightness(1.4) drop-shadow(0 16px 22px var(--edge));
 }
 .metrics {
   grid-column: 1/-1;
@@ -483,7 +483,7 @@ main h3 {
   max-width: 94vw;
 }
 .opening-mark img {
-  filter: brightness(1.3) drop-shadow(0 0 15px #8653ff85);
+  filter: brightness(1.3) drop-shadow(0 0 15px var(--edge));
 }
 @media (max-height: 440px) {
   .opening-mark {

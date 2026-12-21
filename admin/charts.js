@@ -62,7 +62,7 @@ export function charts(rows, days) {
         rx: 3,
         width: step - 3,
         height,
-        fill: ["var(--hot)", "#579bff", "var(--green)"][i],
+        fill: ["var(--hot)", "var(--accent)", "var(--green)"][i],
         opacity: b[key] ? 1 : 0.38,
       });
     });

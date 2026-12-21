@@ -1,46 +1,54 @@
 [data-palette="violet"] {
+  --wordmark: hue-rotate(0deg);
   --ink: #5530c9;
   --end: #7935d7;
   --light: #bfa0ff;
   --bright: #9662ff;
 }
 [data-palette="ocean"] {
+  --wordmark: hue-rotate(-38deg);
   --ink: #154ea8;
   --end: #1666de;
   --light: #91caff;
   --bright: #3c90ff;
 }
 [data-palette="mint"] {
+  --wordmark: hue-rotate(-110deg);
   --ink: #046147;
   --end: #04785b;
   --light: #77ecc3;
   --bright: #14b88d;
 }
 [data-palette="cyan"] {
+  --wordmark: hue-rotate(-76deg);
   --ink: #075379;
   --end: #007982;
   --light: #70e2eb;
   --bright: #11b6c8;
 }
 [data-palette="coral"] {
+  --wordmark: hue-rotate(126deg);
   --ink: #ac3034;
   --end: #bd4e06;
   --light: #ffae84;
   --bright: #ff744a;
 }
 [data-palette="rose"] {
+  --wordmark: hue-rotate(77deg);
   --ink: #9c1959;
   --end: #c32961;
   --light: #ff9fc9;
   --bright: #fa569e;
 }
 [data-palette="gold"] {
+  --wordmark: hue-rotate(144deg);
   --ink: #84430a;
   --end: #976400;
   --light: #ffdb80;
   --bright: #e9a527;
 }
 [data-palette="slate"] {
+  --wordmark: grayscale(1);
   --ink: #273549;
   --end: #53657f;
   --light: #d5e4ff;
@@ -84,6 +92,13 @@ html[data-palette]:root {
   --color-card: var(--panel);
   --color-bg: var(--surface);
   --color-border: var(--edge);
+  --color-violet-100: var(--tone);
+  --color-violet-200: var(--tone);
+  --color-violet-500: var(--bright);
+  --color-indigo-300: var(--tone);
+  --color-indigo-500: var(--bright);
+  --color-purple-300: var(--tone);
+  --color-purple-500: var(--bright);
   --color-violet-300: var(--tone);
   --color-violet-400: var(--tone);
   --base: var(--surface);
@@ -184,79 +199,164 @@ html[data-button="depth"]
     0 4px 0 color-mix(in srgb, var(--ink), black 32%),
     0 7px 18px var(--edge);
 }
+/* Keep status and destructive-action colors distinct from brand accents. */
+html[data-palette] #root :is(#features, #pay) .shadowx-card .bg-gradient-to-br {
+  background-image: linear-gradient(125deg, var(--edge), var(--wash));
+  color: var(--tone);
+  border-color: var(--edge);
+}
+html[data-palette]
+  #root
+  :is(#features, #pay)
+  .shadowx-card
+  .bg-gradient-to-br
+  svg {
+  color: var(--tone);
+}
+html[data-palette] #root .opening-mark :is(.font-display, img) {
+  filter: drop-shadow(0 0 15px var(--edge));
+}
+html[data-palette] #root .contact-panel {
+  box-shadow: 0 16px 48px var(--edge);
+  border-color: var(--edge);
+}
+html[data-palette] #root .contact-panel .bg-white svg {
+  color: var(--ink);
+}
+html[data-palette] #root :is(.bg-gradient-to-l.text-white, .contact-panel) {
+  --color-violet-100: #fff;
+  --color-violet-200: #fff;
+}
+html[data-palette] #root .shadowx-card:hover {
+  border-color: var(--bright);
+}
+html[data-palette] #root .opening-emblem {
+  box-shadow: 0 0 40px var(--edge);
+}
+html[data-palette] #root .opening-mark .font-display {
+  text-shadow: 0 0 16px var(--edge);
+}
+html[data-palette] #root .opening-mark .opening-emblem img {
+  filter: brightness(1.3) drop-shadow(0 0 15px var(--edge));
+}
+html[data-palette] #root .opening-mark .h-1 > div {
+  box-shadow: 0 0 12px var(--bright);
+}
+html[data-palette] #root #how .shadowx-card {
+  box-shadow: 0 12px 30px var(--wash);
+}
+html[data-palette] #root .contact-panel :is(.bg-white, .bg-white svg) {
+  color: var(--ink);
+}
+html[data-palette] #root .contact-panel a.bg-white:hover {
+  background: white;
+}
+html[data-palette] #root .shadowx-card .bg-gradient-to-br svg {
+  filter: none;
+}
+.reduced-hint {
+  color: var(--accent);
+}
 @media (prefers-reduced-motion: no-preference) {
-  :is([data-effect="tilt"], [data-effect="press"])
-    :is(#stats button, .shadowx-card, .orbit, .sample-art),
-  :is([data-effect="tilt"], [data-effect="press"])
-    :is(#refresh, #root button.bg-gradient-to-l, .actions a, .save-style) {
-    transition:
-      rotate 0.3s,
-      scale 0.3s,
-      translate 0.3s,
-      box-shadow 0.3s;
-    transform-style: preserve-3d;
+  #studio .reduced-hint {
+    display: none;
   }
-  :is([data-effect="tilt"], [data-effect="press"])
-    :is(#stats, .intro > div, .actions, #features .grid, .sample, .tools) {
-    perspective: 850px;
-  }
-  [data-effect="tilt"]
-    :is(#stats button, .shadowx-card, .orbit):is(:hover, :active),
-  .sample[data-effect="tilt"]:hover .sample-art {
-    rotate: 1 -1 0 13deg;
-    scale: 1.025;
-    box-shadow: 0 12px 26px var(--edge);
-  }
-  .sample[data-effect="tilt"] .sample-button:is(:hover, :active),
-  [data-effect="tilt"]
-    :is(#refresh, #root button.bg-gradient-to-l, .actions a, .save-style):is(
-      :hover,
-      :active
-    ) {
-    rotate: 1 1 0 15deg;
-    scale: 1.04;
-  }
-  [data-effect="press"]
-    :is(
-      #stats button,
-      .shadowx-card,
-      .orbit,
-      #refresh,
-      #root button.bg-gradient-to-l,
-      .actions a,
-      .save-style
-    ):active,
-  .sample[data-effect="press"] .sample-button:active,
-  .sample[data-effect="press"]:active .sample-art {
-    rotate: x -18deg;
-    scale: 0.94;
-    translate: 0 3px;
-  }
-  [data-effect="float"]
+  html[data-effect="float"]
     :is(
       .orbit img,
-      #stats button > svg:not(.graph),
-      #root button.bg-gradient-to-l > svg,
-      .metrics svg
+      #stats button,
+      .actions button,
+      .metrics .shadowx-card > div,
+      #refresh,
+      .save-style,
+      #editor .primary,
+      #login .primary
     ),
-  .sample[data-effect="float"] .sample-art {
-    animation: float-depth 4s ease-in-out infinite;
+  .sample[data-effect="float"] :is(.sample-art, .sample-button) {
+    animation: float-depth 3.6s ease-in-out infinite;
+  }
+  html[data-effect="float"] .metrics .shadowx-card:nth-child(even) > div,
+  html[data-effect="float"] #stats button:nth-child(even) {
+    animation-delay: -1.8s;
   }
   .sample[data-effect="tilt"] .sample-art {
-    animation: turn-depth 5s ease-in-out infinite;
+    animation: turn-depth 4s ease-in-out infinite;
+  }
+  .sample[data-effect="press"] .sample-art {
+    animation: press-depth 2.4s ease-in-out infinite;
   }
 }
 @keyframes float-depth {
+  0%,
+  100% {
+    translate: 0 0;
+    rotate: 1 1 0 0deg;
+  }
   50% {
-    transform: perspective(500px) translate3d(0, -5px, 14px) rotateY(16deg);
+    translate: 0 -6px;
+    rotate: 1 1 0 10deg;
   }
 }
 @keyframes turn-depth {
   0%,
   100% {
-    transform: rotateY(-16deg) rotateX(6deg);
+    rotate: 1 -2 0 29deg;
   }
   50% {
-    transform: rotateY(24deg) rotateX(-6deg);
+    rotate: 1 -2 0 -29deg;
+  }
+}
+@keyframes press-depth {
+  0%,
+  55%,
+  100% {
+    translate: 0 0 0;
+    rotate: x 0deg;
+    scale: 1;
+  }
+  72% {
+    translate: 0 6px -24px;
+    rotate: x -22deg;
+    scale: 0.9;
+  }
+  85% {
+    translate: 0 -2px 8px;
+    rotate: x 7deg;
+    scale: 1.04;
+  }
+}
+
+html.dark[data-palette] #root img[alt="ShadowX"] {
+  filter: var(--wordmark);
+}
+html:not(.dark)[data-palette] #root img[alt="ShadowX"] {
+  filter: var(--wordmark) brightness(0.57) contrast(1.5);
+}
+html[data-palette] #root .shadowx-card .bg-gradient-to-br > div {
+  background-color: var(--wash);
+}
+html[data-palette] #root .opening-emblem {
+  background-image: linear-gradient(
+    145deg,
+    #171822,
+    color-mix(in srgb, var(--ink) 38%, #14141f),
+    #08080f
+  );
+}
+@media (prefers-reduced-motion: no-preference) {
+  html[data-effect="float"]
+    :is(.actions, .metrics .shadowx-card, .orbit, #stats) {
+    perspective: 800px;
+  }
+  html[data-effect="float"]
+    :is(
+      #stats button,
+      .actions button,
+      .save-style,
+      #refresh,
+      #editor .primary,
+      #login .primary
+    ):is(:hover, :focus-visible) {
+    animation-play-state: paused;
   }
 }

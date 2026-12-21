@@ -1,3 +1,4 @@
+import {clearDepth} from "../src/depth.js";
 import {
   palettes,
   buttons,
@@ -44,6 +45,7 @@ export function appearance(notice, failure) {
     }
   }
   function preview(value) {
+    clearDepth();
     draft = value;
     paint(sample, draft);
     for (const name of Object.keys(options))
@@ -68,6 +70,7 @@ export function appearance(notice, failure) {
     } catch {
       return notice("تعذّر حفظ المظهر. تحقّق من إعدادات التخزين في المتصفح.");
     }
+    clearDepth();
     saved = draft;
     paint(root, saved);
     notice("حُفظ مظهر لوحة الإدارة على هذا الجهاز.");

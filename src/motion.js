@@ -89,7 +89,7 @@ function OpeningMark() {
               transition: { duration: 2.6, repeat: Infinity, ease: `linear` },
               className: `absolute inset-0 rounded-full p-[2px]`,
               style: {
-                background: `conic-gradient(from 0deg, transparent 0%, rgba(52,52,217,0.2) 25%, #8b5cf6 65%, #c084fc 85%, transparent 100%)`,
+                background: `conic-gradient(from 0deg, transparent 0%, var(--edge) 25%, var(--bright) 65%, var(--light) 85%, transparent 100%)`,
               },
               children: B.jsx(`div`, {
                 className: `w-full h-full rounded-full bg-[#0b0b14]`,
@@ -101,7 +101,7 @@ function OpeningMark() {
               transition: { duration: 3.4, repeat: Infinity, ease: `linear` },
               className: `absolute -inset-2 rounded-full opacity-75 blur-md pointer-events-none`,
               style: {
-                background: `conic-gradient(from 180deg, transparent 0%, rgba(139,92,246,0.45) 50%, rgba(52,52,217,0.55) 85%, transparent 100%)`,
+                background: `conic-gradient(from 180deg, transparent 0%, var(--edge) 50%, var(--wash) 85%, transparent 100%)`,
               },
             }),
             B.jsx(Y.div, {
@@ -117,7 +117,7 @@ function OpeningMark() {
                 repeat: Infinity,
                 ease: `easeInOut`,
               },
-              className: `relative z-10 w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-gradient-to-br from-[#14141f] via-[#1c1c32] to-[#0b0b14] border border-violet-500/30 shadow-[0_0_40px_rgba(52,52,217,0.45)] flex items-center justify-center overflow-hidden`,
+              className: `opening-emblem relative z-10 w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-gradient-to-br from-[#14141f] via-[#1c1c32] to-[#0b0b14] border border-violet-500/30 shadow-[0_0_40px_rgba(52,52,217,0.45)] flex items-center justify-center overflow-hidden`,
               children: logoFailed
                 ? B.jsx(`span`, {
                     dir: `ltr`,
@@ -287,17 +287,17 @@ function Geometry() {
                 children: [
                   B.jsx(`stop`, {
                     offset: `0%`,
-                    stopColor: `#3434d9`,
+                    stopColor: "var(--ink)",
                     stopOpacity: `0`,
                   }),
                   B.jsx(`stop`, {
                     offset: `50%`,
-                    stopColor: `#8b5cf6`,
+                    stopColor: "var(--bright)",
                     stopOpacity: `0.55`,
                   }),
                   B.jsx(`stop`, {
                     offset: `100%`,
-                    stopColor: `#3434d9`,
+                    stopColor: "var(--ink)",
                     stopOpacity: `0`,
                   }),
                 ],
@@ -311,17 +311,17 @@ function Geometry() {
                 children: [
                   B.jsx(`stop`, {
                     offset: `0%`,
-                    stopColor: `#8b5cf6`,
+                    stopColor: "var(--bright)",
                     stopOpacity: `0`,
                   }),
                   B.jsx(`stop`, {
                     offset: `50%`,
-                    stopColor: `#3434d9`,
+                    stopColor: "var(--ink)",
                     stopOpacity: `0.45`,
                   }),
                   B.jsx(`stop`, {
                     offset: `100%`,
-                    stopColor: `#8b5cf6`,
+                    stopColor: "var(--bright)",
                     stopOpacity: `0`,
                   }),
                 ],

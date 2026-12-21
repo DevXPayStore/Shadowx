@@ -1,3 +1,4 @@
+import "./depth.js";
 import { paint } from "./presets.mjs";
 import { SiteMotion } from "./motion.js";
 import { apply, fields } from "./fields.mjs";
@@ -497,7 +498,7 @@ function FeatureCard({ feature: e }) {
         "aria-hidden": `true`,
         className: `pointer-events-none absolute -inset-px rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 ease-out`,
         style: {
-          background: `radial-gradient(380px circle at ${n.x}px ${n.y}px, rgba(139, 92, 246, 0.22), rgba(52, 52, 217, 0.10) 45%, transparent 80%)`,
+          background: `radial-gradient(380px circle at ${n.x}px ${n.y}px, var(--edge), var(--wash) 45%, transparent 80%)`,
         },
       }),
       (0, B.jsx)(`div`, {
@@ -1629,6 +1630,7 @@ function App() {
     ],
   });
 }
+paint(document.documentElement);
 const root = uf.createRoot(document.getElementById("root"));
 const render = () => root.render(B.jsx(App, {}));
 try {

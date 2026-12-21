@@ -215,26 +215,21 @@ nav [aria-current="true"]:after {
   height: 75%;
   border-radius: 6px;
   background: var(--hot);
-  box-shadow: 0 0 12px #8653ff99;
+  box-shadow: 0 0 12px color-mix(in srgb, var(--hot) 60%, transparent);
 }
-nav svg {
-  color: var(--green);
-}
+nav svg,
 .inbox,
-.link {
-  color: #f35990;
-}
-.chart,
-.check {
-  color: #9970fa;
-}
+.link,
 .grid,
-.clock {
-  color: #579bff;
-}
+.clock,
+.chart,
+.check,
 .help,
 .web {
-  color: #1fc1ad;
+  color: var(--accent);
+}
+nav [aria-current="true"] svg {
+  color: var(--hot);
 }
 .down,
 #badge {
@@ -260,13 +255,13 @@ footer {
   font-weight: bold;
 }
 footer i {
-  background: linear-gradient(140deg, #fff, #b6aecf);
+  background: linear-gradient(140deg, #fff, var(--light));
   width: 42px;
   height: 42px;
   border-radius: 50%;
   display: grid;
   place-items: center;
-  color: #4b4267;
+  color: var(--ink);
   position: relative;
 }
 footer i:after {
@@ -487,13 +482,13 @@ details[open] {
   outline: 1px solid var(--accent);
 }
 #heat .level1 {
-  background: #8653ff56;
+  background: color-mix(in srgb, var(--hot) 34%, transparent);
 }
 #heat .level2 {
-  background: #8653ff99;
+  background: color-mix(in srgb, var(--hot) 60%, transparent);
 }
 #heat .level3 {
-  background: #8653ffcc;
+  background: color-mix(in srgb, var(--hot) 80%, transparent);
 }
 #heat .level4 {
   background: var(--hot);
@@ -539,7 +534,7 @@ details[open] {
   color: var(--green);
 }
 #recent b[data-state="active"] {
-  color: #589fff;
+  color: var(--accent);
 }
 .empty {
   margin: auto;
@@ -568,7 +563,7 @@ details[open] {
 }
 body:has(#panel[hidden]) {
   background:
-    radial-gradient(ellipse at top, #7842ef30, transparent 65%), var(--base);
+    radial-gradient(ellipse at top, var(--wash), transparent 65%), var(--base);
   min-height: 100dvh;
   display: grid;
   place-items: center;
@@ -590,12 +585,12 @@ body:has(#panel[hidden]) {
   width: 100%;
 }
 .primary {
-  background: #7240eb;
+  background: var(--ink);
   color: white;
   min-height: 45px;
 }
 .primary:hover {
-  background: #5a2dc0;
+  background: var(--end);
   color: white;
 }
 #editor .primary {
